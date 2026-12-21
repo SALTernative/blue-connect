@@ -7,23 +7,23 @@
 <meta name="claude:search" content="Animated grid for Raet National Park: 100 squares where water rises from the bottom and fills 98 of them while the number counts up to 98 percent under water. Two squares remain as land. Dark background with turquoise water, made to be embedded in a StoryMap.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#011017;--ink:#F7F7F7;--soft:#9FB3BB;--water:#4FD1C5;--deep:#2A8F99;--land:#C9B48F;--cell:#0E2A33;--pink:#EA3F61}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,"Helvetica Neue",Arial,sans-serif;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Open Sans","Helvetica Neue",Arial,sans-serif;overflow:hidden}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 main{height:100%;position:relative}
 svg{display:block;width:100%;height:100%}
 .c{transition:fill .35s ease-out}
 .w{fill:var(--water)!important}
 .l{fill:var(--land)!important}
-.num{font-family:Kanit,sans-serif;font-weight:700;font-size:200px;fill:var(--water);font-variant-numeric:tabular-nums}
+.num{font-family:"Open Sans",sans-serif;font-weight:800;font-size:200px;fill:var(--water);font-variant-numeric:tabular-nums}
 .lab{font-size:38px;font-weight:500;fill:var(--ink)}
 .kick{font-size:30px;fill:var(--pink);font-weight:500}
 .leg{font-size:26px;fill:var(--soft)}
-button{position:absolute;right:12px;bottom:12px;font:14px Inter,sans-serif;color:var(--ink);background:transparent;border:1px solid #2C4A54;border-radius:22px;min-height:44px;padding:0 18px;cursor:pointer}
+button{position:absolute;right:12px;bottom:12px;font:14px "Open Sans",sans-serif;color:var(--ink);background:transparent;border:1px solid #2C4A54;border-radius:22px;min-height:44px;padding:0 18px;cursor:pointer}
 button:hover{border-color:var(--water)}
 button:focus-visible{outline:3px solid var(--water);outline-offset:2px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -81,9 +81,19 @@ button:focus-visible{outline:3px solid var(--water);outline-offset:2px}
     };
     raf = requestAnimationFrame(tick);
   }
-  let spilt = false;
-  new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting && !spilt) { spilt = true; spill(); } }, { threshold: .4 }).observe(document.getElementById("s"));
-  setTimeout(() => { if (!spilt) { spilt = true; spill(); } }, 1500);
+  // start først når nesten hele grafikken er synlig, og etter en liten pause
+  const SYNLIG = .75, PAUSE = 700;                        // andel som må vises, ms ventetid
+  let spilt = false, vent = 0;
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(es => {
+      for (const e of es) {
+        if (spilt) return;
+        // høy innbygging på mobil: holder også at grafikken fyller det meste av skjermen
+        if (e.intersectionRatio >= SYNLIG || e.intersectionRect.height >= .7 * screen.height) { if (!vent) vent = setTimeout(() => { spilt = true; spill(); }, PAUSE); }
+        else { clearTimeout(vent); vent = 0; }              // rullet bort før start: vent til neste gang
+      }
+    }, { threshold: Array.from({ length: 21 }, (_, i) => i / 20) }).observe(document.getElementById("s"));
+  } else { spilt = true; spill(); }
   document.getElementById("igjen").addEventListener("click", spill);
 }
 </script>
